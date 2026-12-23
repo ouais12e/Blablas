@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebEtu – Student Card</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13101a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WebEtu">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;800&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&family=Exo+2:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --avail:calc(100vh - 190px);
+  --appbg:#13101a;--nav:#231d4d;--act:#17a35d;--txt:#f1eefb;--mut:#a79fc4;--fld:#1d1830;--fb:#3a3166;
+  --card:#f4e6e4;--dot:rgba(190,120,130,.16);--ink:#2a3042;--cmut:#7c8396;--line:#cdbfc2;
+  --font:"Cairo","Tajawal","Segoe UI",Roboto,Tahoma,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;font-family:var(--font)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+
+/* ===== التطبيق: مقاس هاتف أندرويد (حتى 412 عرض) ===== */
+.app{--sw:min(100vw,412px);position:relative;width:var(--sw);height:100%;max-height:892px;margin:0 auto;background:var(--appbg);color:var(--txt);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:500px){.app{margin-top:12px;height:calc(100% - 24px);border-radius:28px;border:1px solid #2a2438}}
+.screens{flex:1;position:relative;min-height:0}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:flex}
+.s-home,.s-prof{flex-direction:column;padding:22px 18px;overflow:auto}
+.s-home h2,.s-prof h2{margin:0 0 6px;font-size:20px}
+.s-home p{color:var(--mut);font-size:14px}
+.s-cards{align-items:center;justify-content:center}
+
+/* ===== شريط التنقل ===== */
+.nav{direction:ltr;margin:6px 12px 12px;background:var(--nav);border-radius:20px;display:flex;align-items:center;justify-content:space-around;height:68px;padding:0 8px}
+.nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--txt);font-size:12px;min-width:76px;padding:8px 10px;border-radius:14px}
+.nav button.on{background:var(--act)}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== البطاقة (معروضة مقلوبة 90° مثل الفيديو) ===== */
+.holder{--w:min(calc(var(--sw)*1.28),var(--avail));--u:calc(var(--w)/100);position:relative;width:calc(var(--w)/1.6);height:var(--w)}
+.scene{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)/1.6);transform:translate(-50%,-50%) rotate(-90deg);perspective:1400px;cursor:pointer}
+.card{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d}
+.scene.flip .card{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--u)*3.2);overflow:hidden;color:var(--ink);
+  background:radial-gradient(circle,var(--dot) .6px,transparent 1.2px) 0 0/7px 7px,var(--card);border:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.back{transform:rotateX(180deg)}
+.abs{position:absolute}
+.wave{left:0;right:0;top:85.5%;height:5%;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 4 Q5 0 10 4 T20 4' fill='none' stroke='%2369745f' stroke-width='1.1'/%3E%3C/svg%3E") repeat-x 0 0/20px 12px,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 8 Q5 4 10 8 T20 8' fill='none' stroke='%2369745f' stroke-width='1.1' stroke-dasharray='1.6 1.6'/%3E%3C/svg%3E") repeat-x 0 0/20px 12px}
+.logo{right:8.5%;top:7%;width:9%;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10%;background:center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.7);color:var(--cmut)}
+.hdr{left:12%;width:72%;top:3%;text-align:center;line-height:1.35}
+.hdr .m{font-size:calc(var(--u)*1.75);min-height:calc(var(--u)*3.4)}
+.hdr .u{font-size:calc(var(--u)*3.2);font-weight:600;min-height:calc(var(--u)*4.4)}
+.hdr .t{font-size:calc(var(--u)*5.6);font-weight:800;margin-top:calc(var(--u)*.4)}
+.photo{right:3%;top:31%;width:21%;height:45%;border:1.5px dashed var(--line);border-radius:calc(var(--u)*2);background:center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*2.2);color:var(--cmut)}
+.fields{right:27%;left:25%;top:30%}
+.p{position:relative;height:calc(var(--w)/1.6*.1);line-height:1.25}
+.p .l{display:block;font-size:calc(var(--u)*2.2);color:var(--cmut)}
+.p b{display:block;font-size:calc(var(--u)*2.9);font-weight:600;min-height:calc(var(--u)*3.6)}
+.p .lat{position:absolute;left:0;bottom:0;font-size:calc(var(--u)*2.5);font-weight:500;direction:ltr}
+.p .dt{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.lvl{font-size:calc(var(--u)*2.9);font-weight:600;min-height:calc(var(--u)*3.6)}
+.qr{left:4%;top:50%;width:16%;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:6%;background:center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*2);color:var(--cmut)}
+.idn{left:5%;top:90.5%;direction:ltr;font-size:calc(var(--u)*2.4);font-weight:500;min-height:calc(var(--u)*3)}
+.yr{right:5%;top:90%;font-size:calc(var(--u)*2.6);font-weight:600}
+.fe{border-bottom:1px dotted var(--line)}
+
+/* ===== توافق: شاشات قصيرة، أجهزة بطيئة، محاكي الأحجام ===== */
+@supports (height:100dvh){:root{--avail:calc(100dvh - 190px)}}
+@media (prefers-reduced-motion:reduce){.card{transition-duration:.5s}}
+.wave{top:84.5%;height:6%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%237d9a4a' stroke-width='2' stroke-linecap='round' stroke-dasharray='0.1 3.2'%3E%3Cpath d='M0 5 Q7.5 1 15 5 T30 5'/%3E%3Cpath d='M0 13 Q7.5 9 15 13 T30 13'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 50%/calc(var(--u)*5.2) 100%}
+.hdr .u{font-size:calc(var(--u)*2.7);white-space:nowrap}
+.nav button{--stripe:var(--nav);font-family:"Exo 2",var(--font)}
+.nav button.on{--stripe:var(--act)}
+.dev{display:none}
+@media (min-width:500px){.dev{display:flex;flex-direction:column;gap:6px;position:fixed;top:12px;left:12px;z-index:5}
+ .dev button{all:unset;cursor:pointer;font-family:var(--font);background:#241d3f;color:#f1eefb;font-size:12px;padding:8px 10px;border-radius:10px;border:1px solid #3a3166}}
+
+/* ===== نموذج التعديل (تبويب الملف الشخصي) ===== */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.form label{display:grid;gap:3px;font-size:11px;color:var(--mut)}
+.form input{padding:9px 10px;border:1px solid var(--fb);border-radius:10px;background:var(--fld);color:var(--txt);font:inherit;font-size:13px}
+.form select{padding:9px 10px;border:1px solid var(--fb);border-radius:10px;background:var(--fld);color:var(--txt);font:inherit;font-size:13px}
+.form .row{grid-column:1/-1;display:flex;gap:8px;margin-top:4px}
+.form button{flex:1;padding:11px;border:0;border-radius:12px;background:var(--act);color:#fff;font:inherit;cursor:pointer}
+.form button.alt{background:var(--fld);border:1px solid var(--fb)}
+</style></head>
+<body>
+<div class="dev"><button data-w="375" data-h="812">iPhone 13 mini · 375×812</button><button data-w="360" data-h="800">أندرويد اقتصادي · 360×800</button><button data-w="412" data-h="915">S20 FE · 412×915</button></div>
+<div class="app">
+ <div class="screens">
+
+  <div class="screen s-home" id="s-home"><h2>الرئيسية</h2><p>هذه شاشة تجريبية فارغة. افتح تبويب «Cards» لعرض البطاقة، واضغط عليها لقلبها. البيانات الشخصية المعروضة وهمية للمقارنة فقط.</p></div>
+
+  <div class="screen s-cards on" id="s-cards">
+   <div class="holder"><div class="scene" id="scene"><div class="card">
+    <div class="face">
+      <div class="abs logo" id="logo">الشعار</div>
+      <div class="abs hdr">
+        <div class="m" id="min1"></div><div class="m" id="min2"></div>
+        <div class="u" id="university"></div><div class="t">بطاقة الطالب</div>
+      </div>
+      <div class="abs photo" id="photo">الصورة</div>
+      <div class="abs fields">
+        <div class="p"><span class="l">اللقب</span><b id="lastAr"></b><span class="lat" id="lastLat"></span></div>
+        <div class="p"><span class="l">الاسم</span><b id="firstAr"></b><span class="lat" id="firstLat"></span></div>
+        <div class="p"><span class="l">تاريخ و مكان الميلاد</span><b><span class="dt" id="bDate"></span> <span id="bPlace"></span></b></div>
+        <div class="p"><span class="l">الميدان</span><b id="domain"></b></div>
+        <div class="p"><span class="l">الفرع</span><b id="branch"></b></div>
+        <div class="lvl" id="level"></div>
+      </div>
+      <div class="abs qr" id="qr">QR</div>
+      <div class="abs wave"></div>
+      <div class="abs idn" id="idn"></div>
+      <div class="abs yr">السنة الجامعية <span id="year"></span></div>
+    </div>
+    <div class="face back"><div class="abs wave"></div></div>
+   </div></div></div>
+  </div>
+
+  <div class="screen s-prof" id="s-prof">
+   <h2>بيانات البطاقة</h2>
+   <div class="form">
+    <label style="grid-column:1/-1">الخط (قارن مع الصورة)<select id="fontSel"><option>Cairo</option><option>Tajawal</option><option>Almarai</option><option>Readex Pro</option><option>Noto Kufi Arabic</option><option>IBM Plex Sans Arabic</option></select></label>
+    <label>الوزارة (سطر 1)<input data-k="min1"></label>
+    <label>الوزارة (سطر 2)<input data-k="min2"></label>
+    <label>الجامعة<input data-k="university"></label>
+    <label>السنة الجامعية<input data-k="year"></label>
+    <label>اللقب (عربي)<input data-k="lastAr"></label>
+    <label>اللقب (لاتيني)<input data-k="lastLat" dir="ltr"></label>
+    <label>الاسم (عربي)<input data-k="firstAr"></label>
+    <label>الاسم (لاتيني)<input data-k="firstLat" dir="ltr"></label>
+    <label>تاريخ الميلاد<input data-k="bDate" dir="ltr"></label>
+    <label>مكان الميلاد<input data-k="bPlace"></label>
+    <label>الميدان<input data-k="domain"></label>
+    <label>الفرع<input data-k="branch"></label>
+    <label>المستوى<input data-k="level"></label>
+    <label>رقم البطاقة<input data-k="idn" dir="ltr"></label>
+    <label>الصورة<input type="file" accept="image/*" data-img="photo"></label>
+    <label>الشعار<input type="file" accept="image/*" data-img="logo"></label>
+    <label>QR (صورة)<input type="file" accept="image/*" data-img="qr"></label>
+    <div class="row"><button class="alt" id="bSample">تعبئة مثال</button><button id="bClear">تفريغ الكل</button></div>
+   </div>
+  </div>
+ </div>
+
+ <nav class="nav">
+  <button data-t="home"><svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 3.6l8.5 7.6"/><path d="M5.5 9.8V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.8"/><path d="M10 20.5v-4.2a2 2 0 0 1 4 0v4.2"/></svg>Home</button>
+  <button data-t="cards" class="on"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor" stroke="none"/><rect x="2.5" y="9" width="19" height="2.6" style="fill:var(--stripe);stroke:none"/><rect x="5.5" y="14.2" width="5" height="1.4" rx=".7" style="fill:var(--stripe);stroke:none"/></svg>Cards</button>
+  <button data-t="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.8"/><path d="M5 20.5v-.8c0-2.9 3-4.7 7-4.7s7 1.8 7 4.7v.8z"/></svg>Profile</button>
+ </nav>
+</div>
+
+<script>
+/* ====== البيانات: فارغة افتراضيا. زر «تعبئة مثال» يضع نصوصا تجريبية وهمية فقط ====== */
+var KEYS=["min1","min2","university","year","lastAr","lastLat","firstAr","firstLat","bDate","bPlace","domain","branch","level","idn"];
+var DATA={photo:"",logo:"",qr:""}; KEYS.forEach(function(k){DATA[k]=""});
+var SAMPLE={min1:"الجمهورية الجزائرية الديمقراطية الشعبية",min2:"وزارة التعليم العالي والبحث العلمي",university:"جامعة هواري بومدين للعلوم و التكنولوجيا الجزائر",year:"2026/2027",lastAr:"اللقب",lastLat:"LASTNAME",firstAr:"الاسم",firstLat:"Firstname",
+  bDate:"2000-01-01",bPlace:"المدينة",domain:"الميدان",branch:"الفرع",level:"المستوى / السنة",idn:"UN00000000000000000000"};
+var STORAGE_KEY="webetu_student_card_v1";
+
+var $=function(i){return document.getElementById(i)};
+var LABEL={photo:"الصورة",logo:"الشعار",qr:"QR"};
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      data:DATA,
+      font:$("fontSel").value
+    }));
+  }catch(e){}
+}
+
+function loadData(){
+  try{
+    var s=localStorage.getItem(STORAGE_KEY);
+    if(!s)return false;
+    var p=JSON.parse(s);
+    if(p.data)DATA=p.data;
+    if(p.font){
+      $("fontSel").value=p.font;
+      document.documentElement.style.setProperty("--font",'"'+p.font+'","Segoe UI",Roboto,Tahoma,sans-serif');
+    }
+    return true;
+  }catch(e){return false}
+}
+
+function render(){
+  KEYS.forEach(function(k){$(k).textContent=DATA[k]||""});
+  ["lastAr","firstAr","domain","branch","level"].forEach(function(k){$(k).classList.toggle("fe",!DATA[k])});
+  ["photo","logo","qr"].forEach(function(k){var e=$(k);
+    e.style.backgroundImage=DATA[k]?"url("+DATA[k]+")":"none";
+    e.textContent=DATA[k]?"":LABEL[k];
+    e.style.borderStyle=DATA[k]?"none":"dashed"});
+  document.querySelectorAll("input[data-k]").forEach(function(i){i.value=DATA[i.dataset.k]||""});
+  saveData();
+}
+/* صور تجريبية: صورة رمزية وشكل يشبه QR (غير قابل للمسح) */
+function uri(s){return "data:image/svg+xml,"+encodeURIComponent(s)}
+function sampleImgs(){
+  DATA.photo=uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><rect width="100" height="130" fill="#d9dbe3"/><circle cx="50" cy="48" r="20" fill="#9aa1b5"/><path d="M12 130c2-34 20-48 38-48s36 14 38 48z" fill="#9aa1b5"/></svg>');
+  var n=25,seed=7,o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges">';
+  function r(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var lx=-1,ly=-1;
+    if(x<8&&y<8){lx=x;ly=y}else if(x>=n-8&&y<8){lx=x-(n-7);ly=y}else if(x<8&&y>=n-8){lx=x;ly=y-(n-7)}
+    var d;
+    if(lx>-2&&(x<8&&y<8||x>=n-8&&y<8||x<8&&y>=n-8)){d=lx>=0&&lx<=6&&ly>=0&&ly<=6&&(lx==0||lx==6||ly==0||ly==6||(lx>=2&&lx<=4&&ly>=2&&ly<=4))}
+    else d=r()>.52;
+    if(d)o+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#2a3042"/>'}
+  DATA.qr=uri(o+'</svg>');
+}
+function fill(){Object.keys(SAMPLE).forEach(function(k){DATA[k]=SAMPLE[k]});sampleImgs();render()}
+function clr(){Object.keys(DATA).forEach(function(k){DATA[k]=""});render()}
+
+document.querySelectorAll("input[data-k]").forEach(function(i){i.addEventListener("input",function(){DATA[i.dataset.k]=i.value;render()})});
+document.querySelectorAll("input[data-img]").forEach(function(i){i.addEventListener("change",function(){
+  var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){DATA[i.dataset.img]=r.result;render()};r.readAsDataURL(f)})});
+$("bSample").addEventListener("click",fill);$("bClear").addEventListener("click",clr);
+$("scene").addEventListener("click",function(){var c=this.firstElementChild;c.style.willChange="transform";this.classList.toggle("flip");setTimeout(function(){c.style.willChange="auto"},950)});
+document.querySelectorAll(".nav button").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(".nav button").forEach(function(x){x.classList.toggle("on",x===b)});
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id==="s-"+b.dataset.t)})})});
+document.querySelectorAll(".dev button").forEach(function(b){b.addEventListener("click",function(){
+  var a=document.querySelector(".app");a.style.setProperty("--sw",b.dataset.w+"px");a.style.width=b.dataset.w+"px";a.style.maxHeight=b.dataset.h+"px"})});
+$("fontSel").addEventListener("change",function(){
+  document.documentElement.style.setProperty("--font",'"'+this.value+'","Segoe UI",Roboto,Tahoma,sans-serif');
+  saveData();
+});
+if(!loadData()){fill();}else{render();}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body></html>
